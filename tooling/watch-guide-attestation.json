@@ -1,0 +1,52 @@
+{
+  "archive": {
+    "craft_anything_evidence_id": "ev_29dd57e660bade95d682992b64de030085cf159a5490c6907b7c7e510a0b9a8d",
+    "members_verified": 8,
+    "rea_evidence_id": "ev_398afca4df2eda446f4d28b97f837b475039a66764f2817f88852aa77a4a05a2",
+    "sha256": "477bba3ac1d2a4eb12801418bffb7add0313b6052e23b37a6f35deafbce881a8"
+  },
+  "hosts": {
+    "pages": {
+      "default_document_sha256": "ad38bfe955edda561e983125cdd881910b8998b31b84f164e73ef17cf1d97589",
+      "page": {
+        "crawl4ai_markdown_characters": 1097,
+        "crawl4ai_markdown_sha256": "5783aed166694febbc511948290b9077213e57ddfe7d2dc72079a6b472778d7f",
+        "scrapling_linked_assets": [
+          "assets/circuit-board.jpg",
+          "assets/edison-phonograph.jpg",
+          "style.css"
+        ]
+      },
+      "release_json_sha256": "acfdc4bd258b6c70b160087f2ee917d6520733108eb014ff89b6ae070f7687db",
+      "target": "current",
+      "url": "https://edneycaleb-droid.github.io/yt-autopilot-site/release-desk/current/",
+      "verified_bytes": 210325,
+      "verified_files": 6
+    },
+    "vercel": {
+      "default_document_sha256": "ad38bfe955edda561e983125cdd881910b8998b31b84f164e73ef17cf1d97589",
+      "page": {
+        "crawl4ai_markdown_characters": 1019,
+        "crawl4ai_markdown_sha256": "9c8f85f915c146fe9eb9647c89965132d4627defc06da010d692bb6e1789363c",
+        "scrapling_linked_assets": [
+          "assets/circuit-board.jpg",
+          "assets/edison-phonograph.jpg",
+          "style.css"
+        ]
+      },
+      "release_json_sha256": "acfdc4bd258b6c70b160087f2ee917d6520733108eb014ff89b6ae070f7687db",
+      "target": "current",
+      "url": "https://yt-release-desk.vercel.app/",
+      "verified_bytes": 210325,
+      "verified_files": 6
+    }
+  },
+  "revision": "81bdf397f18cd1639ecec784bfcfc39e214a9292c46aec807a93cc18b9d164e3",
+  "tools": {
+    "craft_anything": "v0.6.1",
+    "crawl4ai": "7fc14a5a715636cebb0cb1620be55b292f3db910",
+    "rea": "72c0f5caf2b3c19144c6bc8c50a7361a76f2c103",
+    "scrapling": "3a4bb5b0a008233c85269a0a38a6d08edd4ce329"
+  },
+  "verified_at": "2026-11-29T17:13:35.896233+00:00"
+}

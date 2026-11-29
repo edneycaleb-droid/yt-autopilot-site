@@ -4,8 +4,6 @@
   "runtime": {
     "provider": "Vercel Sandbox",
     "project": "yt-release-desk",
-    "project_id": "prj_QyF9FTREqQ1eCDoj6G66WbjREUXP",
-    "session_id": "sbx_JRqKUfLhxGQOnQP2ASFuEpD7mZ3o",
     "architecture": "amd64",
     "region": "iad1",
     "node": "24.22.3",
