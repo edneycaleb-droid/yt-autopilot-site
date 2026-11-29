@@ -1,0 +1,75 @@
+name: Verify release desk
+
+run-name: Verify release desk · ${{ inputs.revision }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact 64-character revision to verify
+        type: string
+        required: true
+      target:
+        description: Public paths to verify
+        type: choice
+        options:
+          - both
+          - preview
+        default: both
+        required: true
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+      target:
+        type: string
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'edneycaleb-droid/yt-autopilot-site'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      REVISION: ${{ inputs.revision }}
+      TARGET: ${{ inputs.target }}
+      BASE_URL: https://edneycaleb-droid.github.io/yt-autopilot-site/release-desk/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify expected revision and run tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$REVISION" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$TARGET" == both || "$TARGET" == preview ]]
+          python -m unittest discover -s tooling -p 'test_*.py'
+          python tooling/release.py verify --root release-desk --revision "$REVISION"
+      - name: Verify published bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..25}; do
+            if python tooling/release.py verify-live --base-url "$BASE_URL" \
+              --revision "$REVISION" --target "$TARGET"; then
+              {
+                echo "Verified revision \`$REVISION\`"
+                echo
+                echo "[Immutable preview](${BASE_URL}versions/${REVISION}/)"
+                if [[ "$TARGET" == both ]]; then
+                  echo
+                  echo "[Current release](${BASE_URL}current/)"
+                fi
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if (( attempt < 25 )); then sleep 15; fi
+          done
+          echo "::error::Public content did not verify within the propagation window."
+          exit 1

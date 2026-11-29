@@ -1,0 +1,107 @@
+name: Release desk
+
+run-name: Release desk · ${{ inputs.operation }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Release operation
+        type: choice
+        options:
+          - stage
+          - promote
+          - rollback
+        required: true
+      revision:
+        description: Immutable 64-character revision to promote
+        type: string
+      expect:
+        description: Current revision for promote or rollback (use none for first promotion)
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-desk-main
+  queue: max
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main' && github.repository == 'edneycaleb-droid/yt-autopilot-site'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.release.outputs.revision }}
+      target: ${{ steps.release.outputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Exercise release tests
+        run: python -m unittest discover -s tooling -p 'test_*.py'
+      - name: Apply operation to release tree
+        id: release
+        env:
+          OPERATION: ${{ inputs.operation }}
+          REVISION: ${{ inputs.revision }}
+          EXPECT: ${{ inputs.expect }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_release() { python tooling/release.py "$@"; }
+          case "$OPERATION" in
+            stage)
+              revision=$(run_release stage --source examples/release-desk --root release-desk)
+              target=preview
+              ;;
+            promote)
+              run_release promote --root release-desk --revision "$REVISION" --expect "$EXPECT"
+              revision=$REVISION
+              target=both
+              ;;
+            rollback)
+              run_release rollback --root release-desk --expect "$EXPECT"
+              revision=$(run_release status --root release-desk | jq -er .current)
+              target=both
+              ;;
+            *) exit 2 ;;
+          esac
+          [[ "$revision" =~ ^[0-9a-f]{64}$ ]]
+          run_release verify --root release-desk --revision "$revision"
+
+          git add -- release-desk/
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Release desk: $OPERATION $revision"
+            git push origin HEAD:refs/heads/main
+          fi
+
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "Revision: $revision"
+          echo "Revision: \`$revision\`" >> "$GITHUB_STEP_SUMMARY"
+
+  request-build:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      pages: write
+    steps:
+      - name: Request a build of the existing Pages source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+
+  verify:
+    needs: [update, request-build]
+    uses: ./.github/workflows/release-desk-verify.yml
+    permissions:
+      contents: read
+    with:
+      revision: ${{ needs.update.outputs.revision }}
+      target: ${{ needs.update.outputs.target }}

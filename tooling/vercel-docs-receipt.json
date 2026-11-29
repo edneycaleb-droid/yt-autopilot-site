@@ -1,0 +1,131 @@
+{
+  "verified_at": "2026-11-29T17:00:11.847992+00:00",
+  "scope": "Official public Vercel deployment documentation. Crawl4AI retrieved the pages and produced Markdown, Scrapling extracted the documented behavior, Craft Anything read the corresponding Markdown line on each page, and REA and Craft Anything checked a deterministic archive of the exact HTML and Markdown. Runtime account behavior and private service internals were outside this documentation capture.",
+  "tools": {
+    "REA": {
+      "url": "https://github.com/morluto/rea",
+      "version": "6.10.1",
+      "commit": "72c0f5caf2b3c19144c6bc8c50a7361a76f2c103",
+      "source_archive_sha256": "fcb84d8b0dbce9986532764f5cc78a4ff7ab239c33685e49f9eac901b9a5dcea",
+      "entry_script_sha256": "a7fd6fa0e516dff67d89da4278a90604bc82945d9946f3a2d63eff4c6a71ccef"
+    },
+    "Craft Anything": {
+      "url": "https://github.com/storytold/craft-anything",
+      "version": "0.6.1",
+      "tag": "v0.6.1",
+      "commit": "48a9c5a60ff83ff620f98661339be6281a7debc6",
+      "release_url": "https://github.com/storytold/craft-anything/releases/download/v0.6.1/craft-anything-0.6.1-linux-x86_64.tar.gz",
+      "archive_sha256_verified_with_release": "83ec0730c9117f399122b315c63ed4c3a8d31ac55bddd74cb8b33cd2f76ef704",
+      "executable_sha256": "48272fc45ba816c773eaf3d4bf82105d3157c3a61f53be640d949d95ddccf99b"
+    },
+    "Scrapling": {
+      "url": "https://github.com/D4Vinci/Scrapling.git",
+      "version": "0.5.1",
+      "commit": "3a4bb5b0a008233c85269a0a38a6d08edd4ce329"
+    },
+    "Crawl4AI": {
+      "url": "https://github.com/unclecode/crawl4ai.git",
+      "version": "0.9.6",
+      "commit": "7fc14a5a715636cebb0cb1620be55b292f3db910"
+    }
+  },
+  "capture_archive": {
+    "sha256": "cbffaa11af0f739a6cbb8a429131801d7d2d6753b5c4f4a14639ff8ff8f1ba8e",
+    "rea": {
+      "command": "inspect-artifact",
+      "evidence_id": "ev_f4bf14ba6c254b80b7ba0649ed9a9af53034d7686859e956bea392a37adbcd3b",
+      "reported_sha256": "cbffaa11af0f739a6cbb8a429131801d7d2d6753b5c4f4a14639ff8ff8f1ba8e"
+    },
+    "craft_anything": {
+      "command": "core-archive-show",
+      "evidence_id": "ev_463a57eb8794248d325bfa87a7689e027219a3f32318a7bcb969501e25eca4dc",
+      "coverage": "complete",
+      "contradictions": [],
+      "member_sha256": {
+        "environments.html": "afde00731c69279ae2a14c0634eaa9bed5a06c8928493da1af6fe684cba9d0bb",
+        "environments.md": "68243e129c81e22333008a009b063d9dbfb840071dc1d4ed1e3ce8a49bc5a75b",
+        "generated-urls.html": "c35749a0068e6172616a168d5a7a5653e389cc8052338a6d0cb5369ff67b2299",
+        "generated-urls.md": "2aafd3321057c8b28c7cd4ee9160215185bfd22c9f0292726767cdfa75fbde7b",
+        "promote.html": "e81d6da2b6996a4eb604892a66ef68a55580548ac4695f198df1b658493bebbe",
+        "promote.md": "e2fe00a5655bc248354696965231f50864dab69b1e68c14d7b511cace0384cda",
+        "rollback.html": "ca2de6517ca4ccf52410c0b42318b891973bf062f2bf33c2fcaacb0dc980ae3b",
+        "rollback.md": "063564dde2f666c6a0182627825f433dc4b0f252280bf03f0527cc7154e15619"
+      }
+    },
+    "independent_check": "Python hashlib verified the REA archive digest and all eight Craft Anything member digests. The Markdown line returned by each Craft text read was compared with the local Crawl4AI export."
+  },
+  "sources": [
+    {
+      "url": "https://vercel.com/docs/deployments/environments",
+      "final_url": "https://vercel.com/docs/deployments/environments",
+      "status": 200,
+      "retrieved_at": "2026-11-29T16:58:47.292302+00:00",
+      "title": "Environments",
+      "feature": "environments",
+      "finding": "Preview is for testing changes while production serves the user-facing site.",
+      "matched_text": "without impacting your live site",
+      "response_text_utf8_sha256": "afde00731c69279ae2a14c0634eaa9bed5a06c8928493da1af6fe684cba9d0bb",
+      "crawl4ai_markdown_sha256": "68243e129c81e22333008a009b063d9dbfb840071dc1d4ed1e3ce8a49bc5a75b",
+      "scrapling_selected_block_sha256": "9dcd14fbcfb9751948a00b2038a4a318d2e579620ea0d3c874c1e497ec629531",
+      "craft_text_read": {
+        "evidence_id": "ev_f5f95a19c3f030743e8fcab106c62699495598e7a15e275bc070181b7f21359a",
+        "line_number": 155,
+        "line_sha256": "7d09b11ec1231f07eea74b66774c1911120f3e16a93bb3d86cc041721d697343"
+      }
+    },
+    {
+      "url": "https://vercel.com/docs/deployments/generated-urls",
+      "final_url": "https://vercel.com/docs/deployments/generated-urls",
+      "status": 200,
+      "retrieved_at": "2026-11-29T16:58:48.362643+00:00",
+      "title": "Accessing Deployments through Generated URLs",
+      "feature": "generated-urls",
+      "finding": "The deployment URL identifies one version for its retention period. The branch URL moves to the newest deployment.",
+      "matched_text": "to the latest deployment from that branch",
+      "response_text_utf8_sha256": "c35749a0068e6172616a168d5a7a5653e389cc8052338a6d0cb5369ff67b2299",
+      "crawl4ai_markdown_sha256": "2aafd3321057c8b28c7cd4ee9160215185bfd22c9f0292726767cdfa75fbde7b",
+      "scrapling_selected_block_sha256": "569764c7bb1eca55d4fbc8f4dae1dbd5933492950b9cc1be203f22dc7acb52e9",
+      "craft_text_read": {
+        "evidence_id": "ev_95610a07ca7517dec5b441ad9e0c401115a64fc5d8f1b0327aa01cbb77d25281",
+        "line_number": 146,
+        "line_sha256": "b910b381b5a1b017889eb081929689d0812c1481f274c297771c0c77c78e6792"
+      }
+    },
+    {
+      "url": "https://vercel.com/docs/cli/promote",
+      "final_url": "https://vercel.com/docs/cli/promote",
+      "status": 200,
+      "retrieved_at": "2026-11-29T16:58:47.673910+00:00",
+      "title": "vercel promote",
+      "feature": "promote",
+      "finding": "Promoting a Preview build creates a new Production deployment. The CLI returns its link before the build finishes. Wait on that returned link to verify readiness.",
+      "matched_text": "prints a link to it",
+      "response_text_utf8_sha256": "e81d6da2b6996a4eb604892a66ef68a55580548ac4695f198df1b658493bebbe",
+      "crawl4ai_markdown_sha256": "e2fe00a5655bc248354696965231f50864dab69b1e68c14d7b511cace0384cda",
+      "scrapling_selected_block_sha256": "9c6430c304835185b1a00f1887ca4cd910d1200359ad95139b766fbe455f91e3",
+      "craft_text_read": {
+        "evidence_id": "ev_e51e3ce292836dcd3e39dd280c44b325143d31c7be5458d4a6186d39a327e658",
+        "line_number": 255,
+        "line_sha256": "014a021d2499a8c05a80eea15ad16775a09d1d350ed9d3d63d985fe559401523"
+      }
+    },
+    {
+      "url": "https://vercel.com/docs/cli/rollback",
+      "final_url": "https://vercel.com/docs/cli/rollback",
+      "status": 200,
+      "retrieved_at": "2026-11-29T16:58:47.979348+00:00",
+      "title": "vercel rollback",
+      "feature": "rollback",
+      "finding": "On Hobby, rollback can only select the previous Production deployment. A CLI timeout leaves the rollback running, so query its status before declaring completion.",
+      "matched_text": "to the previous production deployment",
+      "response_text_utf8_sha256": "ca2de6517ca4ccf52410c0b42318b891973bf062f2bf33c2fcaacb0dc980ae3b",
+      "crawl4ai_markdown_sha256": "063564dde2f666c6a0182627825f433dc4b0f252280bf03f0527cc7154e15619",
+      "scrapling_selected_block_sha256": "f95bfa23d9eddb5a11aaee7bbd7c5869cf1a2f06ced2323038b194e6247304c2",
+      "craft_text_read": {
+        "evidence_id": "ev_151b290f422ffcd07d316341073ea00ca7c6b6ac0f7d85e0a88c019575506774",
+        "line_number": 219,
+        "line_sha256": "98aa677a4b147b0e75f7d521bd71afc654bf936ddedc626845034434fca7b6bd"
+      }
+    }
+  ]
+}
