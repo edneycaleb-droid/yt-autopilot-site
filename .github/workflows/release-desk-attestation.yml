@@ -1,0 +1,78 @@
+name: Attest Pages and Vercel release
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Content SHA-256 of the staged release
+        required: true
+        type: string
+      pages_url:
+        description: Exact public Pages release directory, with trailing slash
+        required: true
+        default: https://edneycaleb-droid.github.io/yt-autopilot-site/release-desk/current/
+        type: string
+      vercel_url:
+        description: Exact public Vercel release directory, with trailing slash
+        required: true
+        default: https://yt-release-desk.vercel.app/
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  attest:
+    if: github.ref == 'refs/heads/main' && github.repository == 'edneycaleb-droid/yt-autopilot-site'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      REVISION: ${{ inputs.revision }}
+      PAGES_URL: ${{ inputs.pages_url }}
+      VERCEL_URL: ${{ inputs.vercel_url }}
+      REA_COMMIT: 72c0f5caf2b3c19144c6bc8c50a7361a76f2c103
+      REA_ARCHIVE_SHA: fcb84d8b0dbce9986532764f5cc78a4ff7ab239c33685e49f9eac901b9a5dcea
+      CRAFT_ARCHIVE_SHA: 83ec0730c9117f399122b315c63ed4c3a8d31ac55bddd74cb8b33cd2f76ef704
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned upstream tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check \
+            'scrapling @ git+https://github.com/D4Vinci/Scrapling.git@3a4bb5b0a008233c85269a0a38a6d08edd4ce329' \
+            'crawl4ai @ git+https://github.com/unclecode/crawl4ai.git@7fc14a5a715636cebb0cb1620be55b292f3db910'
+          cd "$RUNNER_TEMP"
+          mkdir rea
+          curl --fail --silent --show-error --location --retry 3 --output rea.tar.gz \
+            "https://codeload.github.com/morluto/rea/tar.gz/$REA_COMMIT"
+          echo "$REA_ARCHIVE_SHA  rea.tar.gz" | sha256sum -c -
+          tar -xzf rea.tar.gz -C rea --strip-components=1
+          (cd rea && npm ci --no-audit --no-fund && npm run build)
+          curl --fail --silent --show-error --location --retry 3 --output craft.tar.gz \
+            'https://github.com/storytold/craft-anything/releases/download/v0.6.1/craft-anything-0.6.1-linux-x86_64.tar.gz'
+          echo "$CRAFT_ARCHIVE_SHA  craft.tar.gz" | sha256sum -c -
+          tar -xzf craft.tar.gz --strip-components=2 'craft-anything-0.6.1-linux-x86_64/bin/craft-anything-cli'
+      - name: Verify both public releases and attest their bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tooling/attest_release.py --revision "$REVISION" \
+            --pages-url "$PAGES_URL" --vercel-url "$VERCEL_URL" \
+            --rea-entry "$RUNNER_TEMP/rea/scripts/rea.mjs" --craft-bin "$RUNNER_TEMP/craft-anything-cli" \
+            > "$RUNNER_TEMP/release-attestation.json"
+          cat "$RUNNER_TEMP/release-attestation.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-attestation
+          path: ${{ runner.temp }}/release-attestation.json
+          if-no-files-found: error
+          retention-days: 30
