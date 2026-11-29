@@ -3,21 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Channels to watch · Caleb Edney</title>
-  <style>
-    :root { color-scheme: dark; font-family: "DM Sans", system-ui, sans-serif; background: #112425; color: #f8f5e8; }
-    body { max-width: 42rem; margin: auto; padding: clamp(2rem, 9vw, 8rem) 1.5rem; }
-    h1 { font: normal clamp(3rem, 8vw, 5rem)/1 Georgia, serif; margin: .5rem 0 3rem; }
-    article { padding: 1.3rem 0; border-top: 1px solid #77948b; }
-    h2 { margin: 0 0 .6rem; }
-    p { margin: 0; font-size: 1.1rem; line-height: 1.6; }
-    a { color: #f2cc92; text-underline-offset: .2em; }
-    a:focus-visible { outline: solid 3px white; outline-offset: 5px; }
-  </style>
+  <meta name="description" content="Watch features and Shorts from Caleb Edney and Kerosene Hour.">
+  <title>The Watch List · Caleb Edney &amp; Kerosene Hour</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body><main>
-  <h1>Channels to watch</h1>
-  <article><h2><a href="https://www.youtube.com/channel/UCfzKMyUdcFxUcOp2kKIYNqA">Caleb Edney</a></h2><p>Hands-on experiments with software, local models and everyday hardware.</p></article>
-  <article><h2><a href="https://www.youtube.com/channel/UCEkknzgBUiv3A0rFN4Aq27w">The Kerosene Hour</a></h2><p>American history through photographs, records and everyday objects.</p></article>
-</main></body>
+<body id="top">
+  <a class="skip" href="#videos">Skip to videos</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="#top"><span class="film" aria-hidden="true"></span>YT Autopilot</a>
+      <nav aria-label="Channels"><a href="#caleb">Caleb Edney</a><a href="#kerosene">Kerosene Hour</a></nav>
+    </header>
+    <main id="videos">
+      <div class="intro">
+        <h1>The Watch List<span aria-hidden="true">.</span></h1>
+        <p>A feature and a Short from each channel.<br>Software in practice and American history.</p>
+      </div>
+      <div class="channels">
+        <section class="channel" id="caleb" aria-labelledby="caleb-title">
+          <div class="channel-heading">
+            <h2 id="caleb-title">Caleb Edney</h2>
+            <a class="channel-link" href="https://www.youtube.com/channel/UCfzKMyUdcFxUcOp2kKIYNqA" aria-label="Caleb Edney on YouTube">Channel <span class="arrow" aria-hidden="true"></span></a>
+          </div>
+          <article class="feature">
+            <a class="feature-link" href="https://www.youtube.com/watch?v=C85o7odATHQ" aria-labelledby="caleb-feature">
+              <div class="cover"><img src="assets/circuit-board.jpg" alt="Close-up of the chips and traces on a circuit board" width="750" height="500"><span class="play" aria-hidden="true"></span></div>
+              <div class="meta"><span>Feature</span><time datetime="2026-11-28">Nov 28, 2026</time></div>
+              <h3 id="caleb-feature">Scrapling, Crawl4AI and REA: What an AI Agent Actually Gets Back</h3>
+            </a>
+          </article>
+          <article class="short">
+            <a href="https://www.youtube.com/shorts/JS3y7iEoWUw" aria-labelledby="caleb-short">
+              <div class="meta"><span>Short</span><time datetime="2026-11-28">Nov 28, 2026</time></div>
+              <div class="short-title"><h3 id="caleb-short">Ollama Runs Qwen2.5 0.5B on a 4-Core Cloud VM, No GPU</h3><span class="arrow" aria-hidden="true"></span></div>
+            </a>
+          </article>
+        </section>
+        <section class="channel" id="kerosene" aria-labelledby="kerosene-title">
+          <div class="channel-heading">
+            <h2 id="kerosene-title">Kerosene Hour</h2>
+            <a class="channel-link" href="https://www.youtube.com/channel/UCEkknzgBUiv3A0rFN4Aq27w" aria-label="Kerosene Hour on YouTube">Channel <span class="arrow" aria-hidden="true"></span></a>
+          </div>
+          <article class="feature">
+            <a class="feature-link" href="https://www.youtube.com/watch?v=iBSwfGGaIss" aria-labelledby="kerosene-feature">
+              <div class="cover"><img src="assets/edison-phonograph.jpg" alt="Thomas Edison seated beside his tin-foil phonograph in 1878" width="900" height="545"><span class="play" aria-hidden="true"></span></div>
+              <div class="meta"><span>Feature</span><time datetime="2026-11-28">Nov 28, 2026</time></div>
+              <h3 id="kerosene-feature">Menlo Park, 1876–1881: Inside Edison's Invention Factory</h3>
+            </a>
+          </article>
+          <article class="short">
+            <a href="https://www.youtube.com/shorts/aA7CQP-dBLs" aria-labelledby="kerosene-short">
+              <div class="meta"><span>Short</span><time datetime="2026-11-29">Nov 29, 2026</time></div>
+              <div class="short-title"><h3 id="kerosene-short">From $125 a Month to Sod Houses: Solomon Butcher, 1886</h3><span class="arrow" aria-hidden="true"></span></div>
+            </a>
+          </article>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <details>
+        <summary>Sources &amp; photography</summary>
+        <p>Video titles and publication dates come from the channels’ public YouTube feeds. <a href="https://www.youtube.com/feeds/videos.xml?channel_id=UCfzKMyUdcFxUcOp2kKIYNqA">Caleb Edney feed</a> · <a href="https://www.youtube.com/feeds/videos.xml?channel_id=UCEkknzgBUiv3A0rFN4Aq27w">Kerosene Hour feed</a></p>
+        <p>Circuit board photograph by <a href="https://unsplash.com/photos/FO7JIlwjOtU">Alexandre Debiève on Unsplash</a>. Edison with his tin-foil phonograph, April 18, 1878, courtesy of <a href="https://npgallery.nps.gov/AssetDetail/c3be7b36d42d4eb0bd88dd11c89325e7">Thomas Edison National Historical Park</a>.</p>
+      </details>
+      <a class="back" href="#top">Back to top ↑</a>
+    </footer>
+  </div>
+</body>
 </html>
