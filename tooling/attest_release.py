@@ -7,6 +7,7 @@ from importlib.metadata import distribution
 import json
 import os
 from pathlib import Path
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -99,10 +100,14 @@ def capture(client, base_url, revision, label, archive, members):
             require(members.get("assets/" + path) == expected, f"host disagreement at {path}")
         if path == "index.html":
             content = inspect_index(data, base_url, manifest["files"])
+    default_document_sha256 = sha(bounded_fetch(client, base_url, MAX_FILE))
+    require(default_document_sha256 == manifest["files"]["index.html"],
+            f"default document differs from index.html at {base_url}")
     # A current alias may change during the multiple requests above.
-    require(bounded_fetch(client, base_url + MARKER, MAX_MARKER) == raw, f"release changed at {base_url}")
+    recheck_url = base_url + MARKER + "?attest=" + secrets.token_hex(12)
+    require(bounded_fetch(client, recheck_url, MAX_MARKER) == raw, f"release changed at {base_url}")
     return {"url": base_url, "target": target, "release_json_sha256": sha(raw), "verified_files": len(manifest["files"]),
-            "verified_bytes": total, "page": content}
+            "verified_bytes": total, "default_document_sha256": default_document_sha256, "page": content}
 
 
 def check_tools(rea_entry, craft_bin):

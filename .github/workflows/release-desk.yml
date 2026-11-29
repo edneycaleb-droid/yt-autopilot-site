@@ -36,6 +36,7 @@ jobs:
     outputs:
       revision: ${{ steps.release.outputs.revision }}
       target: ${{ steps.release.outputs.target }}
+      source_commit: ${{ steps.release.outputs.source_commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,20 +83,57 @@ jobs:
 
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "source_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "Revision: $revision"
           echo "Revision: \`$revision\`" >> "$GITHUB_STEP_SUMMARY"
 
   request-build:
     needs: update
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     permissions:
       pages: write
     steps:
-      - name: Request a build of the existing Pages source
+      - name: Reuse or recover the Pages build for this commit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          SOURCE_COMMIT: ${{ needs.update.outputs.source_commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          builds="repos/$GITHUB_REPOSITORY/pages/builds"
+          observed_active=false
+          for attempt in {1..24}; do
+            state=$(gh api "$builds?per_page=100" | jq -er --arg sha "$SOURCE_COMMIT" '
+              [.[] | select(.commit == $sha) | .status] |
+              if index("built") then "built"
+              elif any(.[]; . == "building" or . == "queued" or . == "pending") then "active"
+              elif length == 0 then "missing"
+              elif all(.[]; . == "errored" or . == "failed" or . == "cancelled" or . == "canceled") then "failed"
+              else error("unrecognized Pages build status")
+              end')
+            case "$state" in
+              built)
+                echo "Pages already built $SOURCE_COMMIT."
+                exit 0
+                ;;
+              active)
+                observed_active=true
+                if (( attempt == 24 )); then
+                  echo "Pages is building $SOURCE_COMMIT. Live verification will wait for it."
+                  exit 0
+                fi
+                ;;
+              missing|failed)
+                # Allow automatic triggers and their build records time to appear.
+                if [[ "$observed_active" == true ]] || (( attempt >= 4 )); then break; fi
+                ;;
+            esac
+            sleep 5
+          done
+          echo "Requesting a Pages build for $SOURCE_COMMIT (existing build: $state)."
+          gh api --method POST "$builds" --silent
 
   verify:
     needs: [update, request-build]

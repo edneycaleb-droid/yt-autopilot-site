@@ -155,18 +155,60 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue(url.startswith(base))
             path = url.removeprefix(base)
             hits.append(path)
+            if url.endswith('/'):
+                self.assertIsNone(nonce)
+                path += 'index.html'
             return release.read_bytes(self.root / path, limit)
 
         with patch.object(release, 'download', side_effect=fetch):
             result = release.verify_live(base, a, 'both')
             self.assertEqual(result['verified'], ['preview', 'current'])
-            self.assertEqual(len(hits), 6)
+            self.assertEqual(len(hits), 10)
+            self.assertEqual(hits.count('current/release.json'), 2)
+            self.assertIn('current/', hits)
+            self.assertIn(f'versions/{a}/', hits)
             self.assertIn('current/assets/photo.jpg', hits)
             self.assertIn(f'versions/{a}/assets/photo.jpg', hits)
             (self.root / 'current/index.html').write_text('unrelated')
             with self.assertRaisesRegex(release.ReleaseError, 'live asset mismatch'):
                 release.verify_live(base, a, 'both')
             self.assertEqual(release.verify_live(base, a, 'preview')['verified'], ['preview'])
+
+    def test_directory_routes_serving_another_page_fail(self):
+        a = self.stage()
+        self.promote(a, 'none')
+        base = 'https://example.org/releases/'
+
+        def misrouted(url, limit, nonce):
+            if url.endswith('/'):
+                return b'fallback page at this directory'
+            return release.read_bytes(self.root / url.removeprefix(base), limit)
+
+        with patch.object(release, 'download', side_effect=misrouted):
+            for target in ('current', 'preview'):
+                with self.subTest(target=target), self.assertRaisesRegex(release.ReleaseError, 'default document mismatch'):
+                    release.verify_live(base, a, target)
+
+    def test_marker_is_reread_after_all_assets_with_a_fresh_cache_key(self):
+        a = self.stage()
+        self.promote(a, 'none')
+        base = 'https://example.org/releases/'
+        for target in ('current', 'preview'):
+            seen = []
+
+            def rotating(url, limit, nonce):
+                path = url.removeprefix(base)
+                data = release.read_bytes(self.root / (path + 'index.html' if path.endswith('/') else path), limit)
+                if path.endswith('/release.json'):
+                    seen.append(nonce)
+                    if len(seen) == 2:
+                        return data + b' '
+                return data
+
+            with self.subTest(target=target), patch.object(release, 'download', side_effect=rotating):
+                with self.assertRaisesRegex(release.ReleaseError, 'marker changed during verification'):
+                    release.verify_live(base, a, target)
+                self.assertEqual(len(set(seen)), 2)
 
 
 if __name__ == '__main__':

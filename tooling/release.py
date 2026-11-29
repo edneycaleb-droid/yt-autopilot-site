@@ -273,7 +273,8 @@ def verify(root, revision):
 
 
 def download(url, limit, nonce):
-    request = Request(url + '?check=' + nonce, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Release-Desk/1'})
+    address = url if nonce is None else url + '?check=' + nonce
+    request = Request(address, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Release-Desk/1'})
     with urlopen(request, timeout=20) as response:
         require(response.status == 200 and response.geturl() == request.full_url, 'asset redirected or returned an unexpected status')
         data = response.read(limit + 1)
@@ -291,13 +292,19 @@ def verify_live(base_url, revision, target):
     nonce = str(time.time_ns())
     for name in targets:
         directory = base + (f'versions/{revision}/' if name == 'preview' else 'current/')
-        marker = parse_marker(download(directory + MARKER, MAX_MARKER, nonce), name, revision)
+        marker_url = directory + MARKER
+        initial = download(marker_url, MAX_MARKER, nonce)
+        marker = parse_marker(initial, name, revision)
         total = 0
         for asset, checksum in marker['files'].items():
             data = download(directory + asset, MAX_FILE, nonce)
             total += len(data)
             require(total <= MAX_TOTAL, 'total asset size limit exceeded')
             require(sha(data) == checksum, f'live asset mismatch at {directory + asset}')
+        default_document = download(directory, MAX_FILE, None)
+        require(sha(default_document) == marker['files']['index.html'], f'live default document mismatch at {directory}')
+        final = download(marker_url, MAX_MARKER, nonce + '-end')
+        require(final == initial, f'live release marker changed during verification at {marker_url}')
     return {'revision': revision, 'verified': targets}
 
 
